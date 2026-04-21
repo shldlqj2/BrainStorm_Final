@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B600%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<title>BrainStorm - 로그인</title>
+<link href="/static/images/BrainIcon.png" rel="icon" type="image/png"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="/static/css/style.css?v=2">
+<style>
+      .form-input:focus {
+        outline: 2px solid #3d98f4;
+        outline-offset: 2px;
+      }
+    </style>
+</head>
+<body class="bg-slate-50" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+<div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 px-6 sm:px-10 py-4 bg-white shadow-sm">
+<div class="brand-logo-header">
+<img src="/static/images/BrainIcon.png" alt="BrainStorm" class="brand-icon-small" style="width: 24px; height: 24px; max-width: 24px; max-height: 24px; object-fit: contain;">
+<h1 class="text-slate-900 text-xl font-bold tracking-tight">BrainStorm</h1>
+</div>
+<div class="flex items-center gap-4">
+<nav class="hidden sm:flex items-center gap-6">
+<a class="text-slate-700 text-sm font-medium hover:text-[#3d98f4] transition-colors" href="/">Home</a>
+<a class="text-slate-700 text-sm font-medium hover:text-[#3d98f4] transition-colors" href="/#features">Features</a>
+</nav>
+<a href="/register" class="flex min-w-[90px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-md h-10 px-5 bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition-colors tracking-wide">
+<span class="truncate">회원가입</span>
+</a>
+</div>
+</header>
+<main class="flex flex-1 items-center justify-center py-10 sm:py-16">
+<div class="w-full max-w-md p-6 sm:p-8 bg-white shadow-xl rounded-xl">
+<div class="text-center mb-8">
+<h2 class="text-slate-900 text-3xl font-bold tracking-tight">환영합니다!</h2>
+<p class="text-slate-600 mt-2 text-sm">로그인하여 브레인스토밍을 시작하세요.</p>
+</div>
+
+<!-- 에러 메시지 표시 -->
+<div id="error-message" class="hidden mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+</div>
+
+<!-- 성공 메시지 표시 -->
+<div id="success-message" class="hidden mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+</div>
+
+<form id="login-form" class="space-y-6">
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5" for="email">이메일 주소</label>
+<input autocomplete="email" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 p-3 text-sm transition-colors" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
+</div>
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block text-sm font-medium text-slate-700" for="password">비밀번호</label>
+<a class="text-sm font-medium text-[#3d98f4] hover:text-[#3079c2] transition-colors" href="#" onclick="showForgotPassword()">비밀번호를 잊으셨나요?</a>
+</div>
+<input autocomplete="current-password" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 p-3 text-sm transition-colors" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+</div>
+<div>
+<button id="login-button" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-4 bg-[#3d98f4] text-white text-sm font-semibold hover:bg-[#3079c2] focus:outline-none focus:ring-2 focus:ring-[#3d98f4] focus:ring-offset-2 transition-colors tracking-wide" type="submit">
+<span id="login-text">로그인</span>
+<span id="login-spinner" class="hidden ml-2">
+<svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+</svg>
+</span>
+</button>
+</div>
+</form>
+<p class="mt-8 text-center text-sm text-slate-600">
+계정이 없으신가요?
+<a class="font-semibold text-[#3d98f4] hover:text-[#3079c2] transition-colors" href="/register">회원가입</a>
+</p>
+</div>
+</main>
+</div>
+</div>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const button = document.getElementById('login-button');
+    const loginText = document.getElementById('login-text');
+    const loginSpinner = document.getElementById('login-spinner');
+    const errorDiv = document.getElementById('error-message');
+    const successDiv = document.getElementById('success-message');
+    
+    // 버튼 로딩 상태
+    button.disabled = true;
+    loginText.textContent = '로그인 중...';
+    loginSpinner.classList.remove('hidden');
+    
+    // 이전 메시지 숨기기
+    errorDiv.classList.add('hidden');
+    successDiv.classList.add('hidden');
+    
+    const formData = new FormData(this);
+    const loginData = {
+        username: formData.get('email'),
+        password: formData.get('password')
+    };
+    
+    try {
+        const response = await fetch('/api/users/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(loginData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // 로그인 성공 - 세션 토큰을 쿠키에 저장
+            if (result.session_token) {
+                document.cookie = `access_token=${result.session_token}; path=/; max-age=1800`; // 30분
+            }
+            
+            successDiv.textContent = '로그인에 성공했습니다. 잠시만 기다려주세요...';
+            successDiv.classList.remove('hidden');
+            
+            // 1초 후 대시보드로 이동
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 1000);
+        } else {
+            // 로그인 실패
+            errorDiv.textContent = result.detail || '로그인에 실패했습니다.';
+            errorDiv.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        errorDiv.textContent = '네트워크 오류가 발생했습니다. 다시 시도해주세요.';
+        errorDiv.classList.remove('hidden');
+    } finally {
+        // 버튼 상태 복원
+        button.disabled = false;
+        loginText.textContent = '로그인';
+        loginSpinner.classList.add('hidden');
+    }
+});
+
+function showForgotPassword() {
+    alert('비밀번호 재설정 기능은 현재 개발 중입니다.');
+}
+</script>
+
+</body>
+</html>

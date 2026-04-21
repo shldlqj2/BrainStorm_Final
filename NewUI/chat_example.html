@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Brainstorming Chatbot</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+<div class="flex h-screen">
+<aside class="w-1/4 bg-white border-r border-gray-200 p-6">
+<div class="mb-8">
+<span class="material-icons text-3xl text-blue-500">lightbulb</span>
+<h1 class="text-xl font-semibold text-gray-700 mt-2">아이디어 도우미</h1>
+</div>
+<nav>
+<ul>
+<li class="mb-4">
+<a class="flex items-center text-gray-600 hover:text-blue-500 hover:bg-blue-50 p-2 rounded-lg transition-colors" href="#">
+<span class="material-icons mr-3">chat_bubble_outline</span>
+                            새로운 채팅
+                        </a>
+</li>
+<li class="mb-4">
+<a class="flex items-center text-gray-600 hover:text-blue-500 hover:bg-blue-50 p-2 rounded-lg transition-colors" href="#">
+<span class="material-icons mr-3">history</span>
+                            이전 대화
+                        </a>
+</li>
+<li class="mb-4">
+<a class="flex items-center text-gray-600 hover:text-blue-500 hover:bg-blue-50 p-2 rounded-lg transition-colors" href="#">
+<span class="material-icons mr-3">settings</span>
+                            설정
+                        </a>
+</li>
+</ul>
+</nav>
+<div class="absolute bottom-6 left-6">
+<button class="flex items-center text-gray-600 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+<span class="material-icons mr-3">logout</span>
+                    로그아웃
+                 </button>
+</div>
+</aside>
+<main class="flex-1 flex flex-col bg-gray-50">
+<header class="bg-white border-b border-gray-200 p-4 flex justify-between items-center">
+<h2 class="text-lg font-semibold text-gray-800">브레인스토밍 세션</h2>
+<div class="flex items-center space-x-3">
+<button class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+<span class="material-icons text-gray-600">search</span>
+</button>
+<button class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+<span class="material-icons text-gray-600">notifications_none</span>
+</button>
+<div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                        U
+                    </div>
+</div>
+</header>
+<div class="flex-1 p-6 space-y-6 overflow-y-auto">
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white text-xl">
+<span class="material-icons">support_agent</span>
+</div>
+<div class="bg-white p-4 rounded-lg shadow-md max-w-lg">
+<p class="text-gray-700">안녕하세요! 어떤 주제로 브레인스토밍을 도와드릴까요?</p>
+</div>
+</div>
+<div class="flex items-start space-x-3 justify-end">
+<div class="bg-blue-500 text-white p-4 rounded-lg shadow-md max-w-lg">
+<p>새로운 음료수 아이디어가 필요해요.</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-700 text-xl">
+<span class="material-icons">person_outline</span>
+</div>
+</div>
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white text-xl">
+<span class="material-icons">support_agent</span>
+</div>
+<div>
+<div class="bg-white p-4 rounded-lg shadow-md mb-3 max-w-xs">
+<p class="text-gray-700">이런 아이디어는 어때요?</p>
+</div>
+<div class="space-y-2">
+<button class="bg-sky-200 text-sky-800 px-6 py-3 rounded-xl shadow hover:bg-sky-300 transition-colors w-full text-left">
+                                1. 메론맛 콜라
+                            </button>
+<button class="bg-sky-200 text-sky-800 px-6 py-3 rounded-xl shadow hover:bg-sky-300 transition-colors w-full text-left">
+                                2. 빙수맛 콜라
+                            </button>
+<button class="bg-sky-200 text-sky-800 px-6 py-4 rounded-xl shadow hover:bg-sky-300 transition-colors w-full text-left text-lg">
+                                3. 커피맛 콜라
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<footer class="bg-white border-t border-gray-200 p-4">
+<div class="flex items-center space-x-3">
+<button class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+<span class="material-icons text-gray-500">add_circle_outline</span>
+</button>
+<input class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow" placeholder="메시지를 입력하세요..." type="text"/>
+<button class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center">
+                        보내기
+                        <span class="material-icons ml-2">send</span>
+</button>
+</div>
+</footer>
+</main>
+</div>
+
+</body></html>

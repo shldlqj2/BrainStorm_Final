@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B600%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+<title>BrainStorm - 회원가입</title>
+<link href="/static/images/BrainIcon.png" rel="icon" type="image/png"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body class="bg-slate-50">
+<div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 px-10 py-4 bg-white">
+<div class="brand-logo-header">
+<img src="/static/images/BrainIcon.png" alt="BrainStorm" class="brand-icon-small" style="width: 24px; height: 24px; max-width: 24px; max-height: 24px; object-fit: contain;">
+<h2 class="text-slate-900 text-xl font-bold leading-tight tracking-[-0.015em]">BrainStorm</h2>
+</div>
+<div class="flex flex-1 justify-end gap-6">
+<nav class="flex items-center gap-6">
+<a class="text-slate-700 hover:text-[#3d98f4] text-sm font-medium leading-normal transition-colors" href="/">Home</a>
+<a class="text-slate-700 hover:text-[#3d98f4] text-sm font-medium leading-normal transition-colors" href="/#features">Features</a>
+</nav>
+<a href="/login" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold leading-normal tracking-[0.015em] transition-colors">
+<span class="truncate">로그인</span>
+</a>
+</div>
+</header>
+<main class="flex-1 flex justify-center items-center py-16 px-6">
+<div class="w-full max-w-md bg-white rounded-xl shadow-xl p-8 md:p-10">
+<div class="text-center mb-8">
+<h1 class="text-slate-900 text-3xl font-bold leading-tight tracking-tight">계정 만들기</h1>
+<p class="text-slate-600 mt-2 text-sm">BrainStorm과 함께 시작하세요.</p>
+</div>
+
+<!-- 에러 메시지 표시 -->
+<div id="error-message" class="hidden mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+</div>
+
+<!-- 성공 메시지 표시 -->
+<div id="success-message" class="hidden mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+</div>
+
+<form id="register-form" class="space-y-6">
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5 cursor-pointer" for="fullName">이름</label>
+<div class="relative">
+<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"> person_outline </span>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 focus:outline-0 focus:ring-2 focus:ring-[#3d98f4] border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 pl-10 pr-3 py-2.5 text-sm font-normal leading-normal" id="fullName" name="fullName" placeholder="이름을 입력하세요" type="text" required/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5 cursor-pointer" for="email">이메일 주소</label>
+<div class="relative">
+<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"> email </span>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 focus:outline-0 focus:ring-2 focus:ring-[#3d98f4] border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 pl-10 pr-3 py-2.5 text-sm font-normal leading-normal" id="email" name="email" placeholder="이메일을 입력하세요" type="email" required/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5 cursor-pointer" for="password">비밀번호</label>
+<div class="relative">
+<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"> lock_outline </span>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 focus:outline-0 focus:ring-2 focus:ring-[#3d98f4] border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 pl-10 pr-3 py-2.5 text-sm font-normal leading-normal" id="password" name="password" placeholder="비밀번호를 입력하세요" type="password" required minlength="6"/>
+</div>
+<p class="text-xs text-slate-500 mt-1">최소 6자 이상 입력해주세요.</p>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1.5 cursor-pointer" for="confirmPassword">비밀번호 확인</label>
+<div class="relative">
+<span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"> lock_outline </span>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 focus:outline-0 focus:ring-2 focus:ring-[#3d98f4] border border-slate-300 bg-white focus:border-[#3d98f4] h-12 placeholder:text-slate-400 pl-10 pr-3 py-2.5 text-sm font-normal leading-normal" id="confirmPassword" name="confirmPassword" placeholder="비밀번호를 다시 입력하세요" type="password" required/>
+</div>
+</div>
+<div class="flex items-center">
+<input class="h-4 w-4 text-[#3d98f4] focus:ring-[#3d98f4] border-slate-300 rounded" id="terms" name="terms" type="checkbox" required/>
+<label class="ml-2 block text-xs text-slate-600" for="terms"> 
+<a class="font-medium text-[#3d98f4] hover:text-[#3079c3]" href="#" onclick="showTerms()">이용약관</a>에 동의합니다
+</label>
+</div>
+<div>
+<button id="register-button" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-4 bg-[#3d98f4] hover:bg-[#3079c3] text-white text-base font-semibold leading-normal tracking-[0.015em] transition-colors" type="submit">
+<span id="register-text">회원가입</span>
+<span id="register-spinner" class="hidden ml-2">
+<svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+</svg>
+</span>
+</button>
+</div>
+</form>
+<p class="mt-8 text-center text-sm text-slate-600">
+이미 계정이 있으신가요?
+<a class="font-semibold text-[#3d98f4] hover:text-[#3079c3]" href="/login">로그인</a>
+</p>
+</div>
+</main>
+<footer class="py-8 text-center">
+<p class="text-sm text-slate-500">© 2024 BrainStorm. All rights reserved.</p>
+</footer>
+</div>
+</div>
+
+<script>
+// 실시간 이메일 중복 검사
+let emailCheckTimeout;
+const emailInput = document.getElementById('email');
+const emailValidationDiv = document.createElement('div');
+emailValidationDiv.className = 'mt-1 text-xs';
+emailInput.parentNode.appendChild(emailValidationDiv);
+
+emailInput.addEventListener('input', function() {
+    const email = this.value.trim();
+    
+    // 이전 타이머 제거
+    clearTimeout(emailCheckTimeout);
+    
+    // 이메일이 비어있으면 메시지 제거
+    if (!email) {
+        emailValidationDiv.textContent = '';
+        emailValidationDiv.className = 'mt-1 text-xs';
+        this.style.borderColor = '';
+        return;
+    }
+    
+    // 기본 이메일 형식 검증
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        emailValidationDiv.textContent = '올바른 이메일 형식을 입력해주세요.';
+        emailValidationDiv.className = 'mt-1 text-xs text-red-600';
+        this.style.borderColor = '#dc2626';
+        return;
+    }
+    
+    // 500ms 후에 중복 검사 실행
+    emailCheckTimeout = setTimeout(async () => {
+        try {
+            const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(email)}`);
+            const result = await response.json();
+            
+            if (response.ok) {
+                if (result.available) {
+                    emailValidationDiv.textContent = '✓ 사용 가능한 이메일입니다.';
+                    emailValidationDiv.className = 'mt-1 text-xs text-green-600';
+                    emailInput.style.borderColor = '#16a34a';
+                } else {
+                    emailValidationDiv.textContent = '✗ 이미 등록된 이메일입니다.';
+                    emailValidationDiv.className = 'mt-1 text-xs text-red-600';
+                    emailInput.style.borderColor = '#dc2626';
+                }
+            } else {
+                emailValidationDiv.textContent = result.detail || '이메일 검사 중 오류가 발생했습니다.';
+                emailValidationDiv.className = 'mt-1 text-xs text-red-600';
+                emailInput.style.borderColor = '#dc2626';
+            }
+        } catch (error) {
+            console.error('이메일 검사 오류:', error);
+            emailValidationDiv.textContent = '이메일 검사 중 오류가 발생했습니다.';
+            emailValidationDiv.className = 'mt-1 text-xs text-red-600';
+            emailInput.style.borderColor = '#dc2626';
+        }
+    }, 500);
+});
+
+// 비밀번호 확인 실시간 검증
+const passwordInput = document.getElementById('password');
+const confirmPasswordInput = document.getElementById('confirmPassword');
+const passwordValidationDiv = document.createElement('div');
+passwordValidationDiv.className = 'mt-1 text-xs';
+confirmPasswordInput.parentNode.appendChild(passwordValidationDiv);
+
+function validatePasswordMatch() {
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    if (!confirmPassword) {
+        passwordValidationDiv.textContent = '';
+        passwordValidationDiv.className = 'mt-1 text-xs';
+        confirmPasswordInput.style.borderColor = '';
+        return;
+    }
+    
+    if (password === confirmPassword) {
+        passwordValidationDiv.textContent = '✓ 비밀번호가 일치합니다.';
+        passwordValidationDiv.className = 'mt-1 text-xs text-green-600';
+        confirmPasswordInput.style.borderColor = '#16a34a';
+    } else {
+        passwordValidationDiv.textContent = '✗ 비밀번호가 일치하지 않습니다.';
+        passwordValidationDiv.className = 'mt-1 text-xs text-red-600';
+        confirmPasswordInput.style.borderColor = '#dc2626';
+    }
+}
+
+passwordInput.addEventListener('input', validatePasswordMatch);
+confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+
+// 회원가입 폼 제출
+document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const button = document.getElementById('register-button');
+    const registerText = document.getElementById('register-text');
+    const registerSpinner = document.getElementById('register-spinner');
+    const errorDiv = document.getElementById('error-message');
+    const successDiv = document.getElementById('success-message');
+    
+    // 유효성 검사
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    
+    if (!fullName || !email || !password || !confirmPassword) {
+        errorDiv.textContent = '모든 필드를 입력해주세요.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+    
+    // 이메일 형식 검증
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        errorDiv.textContent = '올바른 이메일 형식을 입력해주세요.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+    
+    // 비밀번호 확인
+    if (password !== confirmPassword) {
+        errorDiv.textContent = '비밀번호가 일치하지 않습니다.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+    
+    // 비밀번호 길이 검증
+    if (password.length < 6) {
+        errorDiv.textContent = '비밀번호는 최소 6자 이상이어야 합니다.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+    
+    // 버튼 로딩 상태
+    button.disabled = true;
+    registerText.textContent = '계정 생성 중...';
+    registerSpinner.classList.remove('hidden');
+    
+    // 이전 메시지 숨기기
+    errorDiv.classList.add('hidden');
+    successDiv.classList.add('hidden');
+    
+    const registerData = {
+        username: fullName,
+        email: email,
+        password: password
+    };
+    
+    try {
+        const response = await fetch('/api/users/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(registerData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            // 회원가입 성공
+            successDiv.textContent = '회원가입이 완료되었습니다. 로그인 페이지로 이동합니다...';
+            successDiv.classList.remove('hidden');
+            
+            // 2초 후 로그인 페이지로 이동
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 2000);
+        } else {
+            // 회원가입 실패
+            errorDiv.textContent = result.detail || '회원가입에 실패했습니다.';
+            errorDiv.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Register error:', error);
+        errorDiv.textContent = '네트워크 오류가 발생했습니다. 다시 시도해주세요.';
+        errorDiv.classList.remove('hidden');
+    } finally {
+        // 버튼 상태 복원
+        button.disabled = false;
+        registerText.textContent = '회원가입';
+        registerSpinner.classList.add('hidden');
+    }
+});
+
+function showTerms() {
+    alert('이용약관 내용은 현재 개발 중입니다.');
+}
+</script>
+
+</body>
+</html>

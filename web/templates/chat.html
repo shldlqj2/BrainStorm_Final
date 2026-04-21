@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>BrainStorm - 브레인스토밍 세션</title>
+    <link href="/static/images/BrainIcon.png" rel="icon" type="image/png"/>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <script src="/static/js/api.js"></script>
+</head>
+
+<body class="bg-gray-50 font-sans">
+    <!-- 진행 상황 표시 오버레이 (Azure 클라우드 환경용) -->
+    <div id="progress-container" class="progress-container" style="display: none;">
+        <div class="progress-wrapper">
+            <div class="progress-header">
+                <span class="material-icons progress-icon">auto_awesome</span>
+                <h3 class="progress-title">AI 브레인스토밍</h3>
+            </div>
+            <div id="progress-message" class="progress-message">처리 중...</div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+                <div class="progress-percentage">
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+            <div class="progress-tip">
+                <span class="material-icons">info</span>
+                <span>Azure 클라우드 환경에서 처리되고 있습니다. 잠시만 기다려주세요.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 전체 채팅 컨테이너 -->
+    <div class="chat-container">
+        <!-- 모바일 토글 버튼 -->
+        <button id="mobile-sidebar-toggle" class="mobile-sidebar-toggle">
+            <span class="material-icons">menu</span>
+        </button>
+
+        <!-- 좌측 사이드바 -->
+        <aside id="chat-sidebar" class="chat-sidebar">
+            <!-- 헤더 영역 -->
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <img src="/static/images/BrainIcon.png" alt="BrainStorm" class="brand-icon-large">
+                    <h1 class="brand-title">아이디어 도우미</h1>
+                </div>
+                <button id="sidebar-close" class="sidebar-close-btn">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+
+            <!-- 네비게이션 메뉴 -->
+            <nav class="sidebar-nav">
+                <button onclick="startNewChat()" class="nav-item">
+                    <span class="material-icons">chat_bubble_outline</span>
+                    새로운 채팅
+                </button>
+                <a class="nav-item" href="/dashboard">
+                    <span class="material-icons">history</span>
+                    이전 대화
+                </a>
+                <a class="nav-item" href="/settings">
+                    <span class="material-icons">settings</span>
+                    설정
+                </a>
+            </nav>
+
+            <!-- 사용 예시 -->
+            <div class="usage-examples">
+                <h3 class="examples-title">💬 대화 예시</h3>
+                <div class="examples-list">
+                    <button onclick="handleSuggestionClick('콜라 아이디어 10개 생성해줘')" class="example-btn">
+                        "콜라 아이디어 10개 생성해줘"
+                    </button>
+                    <button onclick="handleSuggestionClick('이 아이디어들을 융합해봐')" class="example-btn">
+                        "이 아이디어들을 융합해봐"
+                    </button>
+                    <button onclick="handleSuggestionClick('아이디어들을 평가해줘')" class="example-btn">
+                        "아이디어들을 평가해줘"
+                    </button>
+                    <button onclick="handleSuggestionClick('문서로 정리해줘')" class="example-btn">
+                        "문서로 정리해줘"
+                    </button>
+                </div>
+            </div>
+
+            <!-- 빠른 액션 -->
+            <div class="usage-examples">
+                <h3 class="examples-title">⚡ 빠른 액션</h3>
+                <div class="examples-list">
+                    <button onclick="handleSuggestionClick('새로운 아이디어 생성해줘')" class="example-btn">
+                        💡 아이디어 생성
+                    </button>
+                    <button onclick="handleSuggestionClick('아이디어들을 융합해봐')" class="example-btn">
+                        🔀 아이디어 융합
+                    </button>
+                    <button onclick="handleSuggestionClick('아이디어들을 평가해줘')" class="example-btn">
+                        📊 아이디어 평가
+                    </button>
+                    <button onclick="handleSuggestionClick('결과를 문서로 정리해줘')" class="example-btn">
+                        📝 문서 작성
+                    </button>
+                </div>
+            </div>
+
+            <!-- 세션 저장 버튼 -->
+            <div class="sidebar-footer">
+                <button onclick="saveSession()" class="save-session-btn">
+                    <span class="material-icons">save</span>
+                    세션 저장
+                </button>
+            </div>
+        </aside>
+
+        <!-- 메인 채팅 영역 -->
+        <main class="chat-main">
+            <!-- 채팅 헤더 -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button id="mobile-back-btn" class="btn-back" onclick="goToDashboard()">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <div class="session-info">
+                        <h2 id="session-topic" class="session-title">브레인스토밍 세션</h2>
+                        <span id="session-status" class="session-status">활성</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action-btn" onclick="toggleSearchMode()">
+                        <span class="material-icons">search</span>
+                    </button>
+                    <button class="header-action-btn" onclick="toggleMenu()">
+                        <span class="material-icons">more_vert</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 채팅 메시지 영역 -->
+            <div id="chat-messages" class="chat-messages">
+                <!-- 메시지들이 여기에 동적으로 추가됩니다 -->
+            </div>
+
+            <!-- 입력 영역 -->
+            <footer class="chat-input-section">
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="message-input" 
+                            class="message-input"
+                            placeholder="브레인스토밍 아이디어를 입력하세요..." 
+                            rows="1"
+                            maxlength="2000"
+                            onkeydown="handleKeyDown(event)"
+                            oninput="autoResizeTextarea(this)"></textarea>
+                        <div class="input-actions">
+                            <button id="send-button" class="btn-send" title="전송" data-mode="send" disabled>
+                                <span class="send-text">전송</span>
+                                <span id="send-icon" class="material-icons send-icon">send</span>
+                                <span id="stop-icon" class="material-icons stop-icon" style="display: none;">stop</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-hint">
+                        <span>Enter로 전송 (Shift+Enter: 줄바꿈)</span>
+                        <span id="char-count" class="char-count">0/2000</span>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 오버레이 (모바일용) -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <script>
+        let sessionId = null;
+        let sessionState = {
+            generated_ideas: [],
+            fused_ideas: [],
+            evaluation_results: [],
+            documentation: null
+        };
+
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                initializeChatUI();
+                
+                // URL 파라미터에서 세션 ID와 주제 확인
+                const urlParams = new URLSearchParams(window.location.search);
+                const existingSessionId = urlParams.get('session_id');
+                const topic = urlParams.get('topic');
+                
+                if (existingSessionId && existingSessionId.trim()) {
+                    console.log('🔄 기존 세션 로드 시작:', existingSessionId);
+                    sessionId = existingSessionId;
+                    
+                    // 세션 유효성 사전 확인
+                    const isValidSession = await validateSession(existingSessionId);
+                    if (!isValidSession) {
+                        throw new Error('세션을 찾을 수 없거나 접근 권한이 없습니다.');
+                    }
+                    
+                    await loadExistingSession(existingSessionId);
+                } else {
+                    // 새 세션 ID 생성
+                    sessionId = 'session-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+                    
+                    if (topic && topic.trim()) {
+                        // 주제가 있으면 세션 제목 업데이트
+                        const sessionTitleElement = document.getElementById('session-topic');
+                        if (sessionTitleElement) {
+                            sessionTitleElement.textContent = `브레인스토밍: ${topic}`;
+                        }
+                        
+                        // 환영 메시지 대신 자동으로 첫 메시지 전송 시작 안내
+                        showAutoStartMessage(topic);
+                        
+                        // 1초 후 자동으로 메시지 전송
+                        setTimeout(() => {
+                            autoSendFirstMessage(topic);
+                        }, 1000);
+                    } else {
+                        // 주제가 없으면 환영 메시지 표시
+                        showWelcomeMessage();
+                    }
+                }
+                
+            } catch (error) {
+                console.error('❌ 페이지 초기화 오류:', error);
+                
+                // 사용자 친화적 오류 처리
+                displaySessionLoadError(error.message);
+                
+                // 3초 후 대시보드로 리다이렉트 (선택사항)
+                setTimeout(() => {
+                    const confirmRedirect = confirm('대시보드로 돌아가시겠습니까?');
+                    if (confirmRedirect) {
+                        window.location.href = '/dashboard';
+                    }
+                }, 3000);
+            }
+        });
+
+        // 채팅 UI 초기화
+        function initializeChatUI() {
+            const messageInput = document.getElementById('message-input');
+            const sendButton = document.getElementById('send-button');
+            const charCount = document.getElementById('char-count');
+            const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+            const sidebarClose = document.getElementById('sidebar-close');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const sidebar = document.getElementById('chat-sidebar');
+
+            // 입력 필드 이벤트
+            messageInput.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = `${length}/2000`;
+                
+                // 전송 버튼 활성화/비활성화
+                sendButton.disabled = length === 0;
+                
+                // 자동 리사이즈
+                autoResizeTextarea(this);
+            });
+
+            // 모바일 사이드바 토글
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.add('sidebar-open');
+                sidebarOverlay.classList.add('overlay-active');
+                document.body.style.overflow = 'hidden';
+            });
+
+            // 사이드바 닫기
+            function closeSidebar() {
+                sidebar.classList.remove('sidebar-open');
+                sidebarOverlay.classList.remove('overlay-active');
+                document.body.style.overflow = '';
+            }
+
+            sidebarClose.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+
+            // ESC 키로 사이드바 닫기
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+
+            // 리사이즈 이벤트
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    closeSidebar();
+                }
+            });
+        }
+
+        // 텍스트 영역 자동 리사이즈
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            const maxHeight = 120; // 최대 높이 제한
+            const newHeight = Math.min(textarea.scrollHeight, maxHeight);
+            textarea.style.height = newHeight + 'px';
+        }
+
+        // 키보드 이벤트 처리 - Enter 키로 전송 변경 (처리 중일 때는 무시)
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey && !api.isProcessing) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Enter 키 이벤트 (처리 중일 때는 무시)
+        document.getElementById('message-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && !api.isProcessing) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // 메시지 추가 (에러 타입 지원)
+        function addMessage(type, content, isHtml = false, messageType = 'normal') {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            
+            const timestamp = new Date().toLocaleTimeString('ko-KR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            if (type === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="user-message">
+                        <div class="message-content">
+                            ${isHtml ? content : escapeHtml(content)}
+                        </div>
+                        <div class="message-time">${timestamp}</div>
+                    </div>
+                `;
+            } else {
+                const errorClass = messageType === 'error' ? 'error-message' : '';
+                const errorIcon = messageType === 'error' ? '⚠️ ' : '';
+                
+                messageDiv.innerHTML = `
+                    <div class="ai-message ${errorClass}">
+                        <div class="message-avatar">
+                            <span class="material-icons">smart_toy</span>
+                        </div>
+                        <div class="message-body">
+                            <div class="message-content">
+                                ${errorIcon}${isHtml ? content : escapeHtml(content)}
+                            </div>
+                            <div class="message-footer">
+                                <span class="message-time">${timestamp}</span>
+                                <button class="message-copy-btn" onclick="copyMessageContent(this)">
+                                    <span class="material-icons">content_copy</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // 자동 스크롤
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // 메시지 복사 기능
+        function copyMessageContent(button) {
+            const messageContent = button.closest('.message-body').querySelector('.message-content');
+            const text = messageContent.textContent || messageContent.innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                // 복사 성공 피드백
+                const originalIcon = button.querySelector('.material-icons');
+                originalIcon.textContent = 'check';
+                button.classList.add('copy-success');
+                
+                setTimeout(() => {
+                    originalIcon.textContent = 'content_copy';
+                    button.classList.remove('copy-success');
+                }, 2000);
+            }).catch(err => {
+                console.error('복사 실패:', err);
+            });
+        }
+
+        // 타이핑 인디케이터 표시
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'message typing-message';
+            
+            typingDiv.innerHTML = `
+                <div class="ai-message">
+                    <div class="message-avatar">
+                        <span class="material-icons">smart_toy</span>
+                    </div>
+                    <div class="message-body">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        // 타이핑 인디케이터 제거
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // 세션 유효성 확인 함수
+        async function validateSession(sessionId) {
+            try {
+                const response = await fetch('/api/brainstorm/sessions', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    console.error('세션 목록 조회 실패:', response.status, response.statusText);
+                    return false;
+                }
+                
+                const data = await response.json();
+                if (data.sessions && Array.isArray(data.sessions)) {
+                    return data.sessions.some(session => session.session_id === sessionId);
+                }
+                
+                return false;
+                
+            } catch (error) {
+                console.error('세션 유효성 확인 실패:', error);
+                return false;
+            }
+        }
+
+        // 세션 로드 오류 표시 함수
+        function displaySessionLoadError(errorMessage) {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.innerHTML = `
+                <div class="session-error-container">
+                    <div class="error-header">
+                        <span class="material-icons error-icon">error_outline</span>
+                        <h3 class="error-title">세션 로드 오류</h3>
+                    </div>
+                    <div class="error-content">
+                        <p class="error-message">${errorMessage}</p>
+                        <div class="error-actions">
+                            <button onclick="window.location.href='/chat'" class="btn btn-primary">
+                                <span class="material-icons">add</span>
+                                새 세션 시작
+                            </button>
+                            <button onclick="window.location.href='/dashboard'" class="btn btn-secondary">
+                                <span class="material-icons">dashboard</span>
+                                대시보드로 이동
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 기존 세션 로드 (개선된 버전)
+        async function loadExistingSession(sessionId) {
+            try {
+                console.log(`🔄 기존 세션 로드 시작: ${sessionId}`);
+                
+                // 대화 내역 로드
+                const response = await api.getChatHistory(sessionId);
+                
+                if (response && response.success) {
+                    // 메시지가 있는 경우
+                    if (response.messages && response.messages.length > 0) {
+                        // 히스토리 표시
+                        await loadChatHistory(sessionId);
+                        
+                        // 세션 제목 업데이트
+                        updateSessionTitle(response.messages);
+                        
+                        // 세션 복원 메시지 추가
+                        addMessage('assistant', `
+                            <div class="session-restore-message">
+                                <div class="restore-header">
+                                    <span class="material-icons">refresh</span>
+                                    <strong>세션이 복원되었습니다!</strong>
+                                </div>
+                                <p class="restore-description">
+                                    이전 대화 내역 ${response.messages.length}개를 불러왔습니다. 브레인스토밍을 계속 진행할 수 있습니다.
+                                </p>
+                                <div class="restore-actions">
+                                    <p><strong>💡 이제 다음과 같이 말해보세요:</strong></p>
+                                    <ul>
+                                        <li>"1번과 3번 아이디어를 융합해줘"</li>
+                                        <li>"아이디어들을 평가해줘"</li>
+                                        <li>"새로운 아이디어 5개 더 만들어줘"</li>
+                                        <li>"브레인스토밍 결과를 노션에 저장해줘"</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `, true);
+                        
+                        console.log(`✅ 세션 로드 완료: ${response.messages.length}개 메시지`);
+                    } else {
+                        // 세션은 존재하지만 메시지가 없는 경우
+                        console.log('📭 빈 세션 발견, 환영 메시지 표시');
+                        addMessage('assistant', '이 세션에는 아직 대화 내역이 없습니다. 새로운 브레인스토밍을 시작해보세요! 💡');
+                        showWelcomeMessage();
+                    }
+                } else {
+                    throw new Error('세션 데이터를 불러올 수 없습니다.');
+                }
+                
+            } catch (error) {
+                console.error('❌ 세션 로드 오류:', error);
+                throw error; // 상위로 에러 전파
+            }
+        }
+
+        // 세션 제목 업데이트 (새로운 형식 지원)
+        function updateSessionTitle(messages) {
+            const firstUserMessage = messages.find(msg =>
+                (msg.message_type === 'user') || (msg.role === 'user')
+            );
+            
+            if (firstUserMessage) {
+                const sessionTitleElement = document.getElementById('session-topic');
+                if (sessionTitleElement) {
+                    const messageContent = firstUserMessage.message_content || firstUserMessage.content;
+                    const shortTitle = messageContent.length > 30
+                        ? messageContent.substring(0, 30) + "..."
+                        : messageContent;
+                    sessionTitleElement.textContent = `브레인스토밍: ${shortTitle}`;
+                }
+            }
+        }
+
+        // 환영 메시지 표시
+        function showWelcomeMessage() {
+            const welcomeContent = `
+                <div class="welcome-message">
+                    <div class="welcome-header">
+                        <span class="welcome-icon">🧠</span>
+                        <h3 class="welcome-title">AI 브레인스토밍 어시스턴트</h3>
+                    </div>
+                    
+                    <p class="welcome-description">
+                        안녕하세요! 창의적인 아이디어 발굴을 도와드리는 AI 어시스턴트입니다.
+                    </p>
+                    
+                    <div class="welcome-suggestions">
+                        <h4 class="suggestions-title">시작해볼까요?</h4>
+                        <p class="suggestions-description">
+                            어떤 주제로 브레인스토밍을 하고 싶으신지 자연스럽게 말씀해 주세요!
+                        </p>
+                        <div class="suggestion-buttons">
+                            <button onclick="handleSuggestionClick('콜라 아이디어 10개 생성해줘')" class="suggestion-btn">
+                                🥤 콜라 아이디어
+                            </button>
+                            <button onclick="handleSuggestionClick('모바일 앱 아이디어를 만들어줘')" class="suggestion-btn">
+                                📱 모바일 앱
+                            </button>
+                            <button onclick="handleSuggestionClick('친환경 제품 아이디어가 필요해')" class="suggestion-btn">
+                                🌱 친환경 제품
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="welcome-tip">
+                        <span class="tip-icon">💡</span>
+                        <strong>팁:</strong> "~아이디어 생성해줘", "이 아이디어들을 융합해봐", "평가해줘", "문서로 정리해줘" 같이 자연스럽게 말씀해 주세요!
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', welcomeContent, true);
+        }
+
+        // 자동 시작 안내 메시지 표시
+        function showAutoStartMessage(topic) {
+            const autoStartContent = `
+                <div class="auto-start-message">
+                    <div class="auto-start-header">
+                        <span class="material-icons">rocket_launch</span>
+                        <h3 class="auto-start-title">브레인스토밍을 시작합니다!</h3>
+                    </div>
+                    
+                    <div class="auto-start-topic">
+                        <p class="topic-label"><strong>주제:</strong></p>
+                        <p class="topic-content">"${topic}"</p>
+                        <p class="topic-status">곧 자동으로 브레인스토밍이 시작됩니다...</p>
+                    </div>
+                    
+                    <div class="auto-start-indicator">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                        <span class="indicator-text">브레인스토밍 준비 중...</span>
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', autoStartContent, true);
+        }
+
+        // 자동으로 첫 메시지 전송
+        async function autoSendFirstMessage(topic) {
+            const message = `"${topic}"에 대한 브레인스토밍을 시작해줘. 창의적인 아이디어들을 생성해보자!`;
+            
+            // 사용자 메시지 표시
+            addMessage('user', message);
+            
+            // 처리 중 확인
+            if (api.isProcessing) {
+                console.log('이미 처리 중입니다.');
+                return;
+            }
+            
+            // 로딩 표시 (api.js의 UI 상태 관리 사용)
+            const loadingDiv = showLoading('브레인스토밍을 시작합니다...');
+            
+            try {
+                console.log('💬 자동 메시지 전송 시작:', message);
+                
+                // api.sendMessage를 사용하여 UI 상태 관리 포함
+                const result = await api.sendMessage(sessionId, message);
+                
+                // 로딩 숨김
+                hideLoading(loadingDiv);
+                
+                if (result && result.response) {
+                    // 성공: AI 응답 표시
+                    const formattedResponse = result.response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                    addMessage('assistant', formattedResponse, true);
+                    
+                    // 에이전트 결과 처리
+                    if (result.executed_agent && result.data) {
+                        console.log('Processing agent result:', result.executed_agent, result.data);
+                        handleAgentResult(result.executed_agent, result.data);
+                    }
+                    
+                    // 제안사항 표시
+                    if (result.suggestions && result.suggestions.length > 0) {
+                        displaySuggestions(result.suggestions);
+                    }
+                    
+                    updateSessionStatus();
+                    console.log('✅ 자동 브레인스토밍 완료');
+                } else {
+                    throw new Error('응답 형식이 올바르지 않습니다.');
+                }
+                
+            } catch (error) {
+                console.error('❌ 자동 브레인스토밍 오류:', error);
+                
+                // 로딩 숨김
+                hideLoading(loadingDiv);
+                
+                // 사용자 친화적 오류 메시지
+                let errorMessage = '자동 시작 중 네트워크 오류가 발생했습니다. 직접 메시지를 입력해보세요.';
+                
+                if (error.message.includes('취소되었습니다') || error.message.includes('취소')) {
+                    errorMessage = '요청이 취소되었습니다.';
+                } else if (error.message.includes('시간이 초과')) {
+                    errorMessage = '응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
+                } else if (error.message.includes('네트워크')) {
+                    errorMessage = '네트워크 연결에 문제가 있습니다. 인터넷 연결을 확인해주세요.';
+                } else if (error.message.includes('서버 오류')) {
+                    errorMessage = '서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.';
+                }
+                
+                addMessage('assistant', errorMessage, false, 'error');
+                
+            } finally {
+                // UI 상태 강제 복원
+                api.updateUIState('idle');
+                
+                // 전송 버튼 재활성화
+                const sendButton = document.getElementById('send-button');
+                const messageInput = document.getElementById('message-input');
+                if (sendButton && messageInput) {
+                    sendButton.disabled = messageInput.value.trim() === '';
+                }
+            }
+        }
+
+        // 새로운 채팅 시작
+        function startNewChat() {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.innerHTML = '';
+            
+            sessionState = {
+                generated_ideas: [],
+                fused_ideas: [],
+                evaluation_results: [],
+                documentation: null
+            };
+            
+            updateSessionStatus();
+            sessionId = 'session-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            showWelcomeMessage();
+        }
+
+        // 전역 sendMessage 함수를 유지 (api.js에서 호출)
+        async function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (!message || !sessionId) return;
+            
+            // 처리 중 확인
+            if (api.isProcessing) {
+                console.log('이미 처리 중입니다.');
+                return;
+            }
+            
+            // 사용자 메시지 표시
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+            document.getElementById('char-count').textContent = '0/2000';
+            document.getElementById('send-button').disabled = true;
+            
+            // 로딩 표시
+            const loadingDiv = showLoading('브레인스토밍을 시작합니다...');
+            
+            try {
+                console.log('💬 메시지 전송 시작:', message);
+                
+                const result = await api.sendMessage(sessionId, message);
+                
+                // 로딩 숨김
+                hideLoading(loadingDiv);
+                
+                if (result && result.response) {
+                    // 성공: AI 응답 표시
+                    const formattedResponse = result.response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                    addMessage('assistant', formattedResponse, true);
+                    
+                    // 에이전트 결과 처리
+                    if (result.executed_agent && result.data) {
+                        console.log('Processing agent result:', result.executed_agent, result.data);
+                        handleAgentResult(result.executed_agent, result.data);
+                    }
+                    
+                    // 제안사항 표시
+                    if (result.suggestions && result.suggestions.length > 0) {
+                        displaySuggestions(result.suggestions);
+                    }
+                    
+                    updateSessionStatus();
+                    console.log('✅ 브레인스토밍 완료');
+                } else {
+                    throw new Error('응답 형식이 올바르지 않습니다.');
+                }
+                
+            } catch (error) {
+                console.error('❌ 브레인스토밍 오류:', error);
+                
+                // 로딩 숨김
+                hideLoading(loadingDiv);
+                
+                // 사용자 친화적 오류 메시지
+                let errorMessage = '네트워크 오류가 발생했습니다.';
+                
+                if (error.message.includes('처리 중인 요청')) {
+                    errorMessage = error.message;
+                } else if (error.message.includes('취소되었습니다') || error.message.includes('취소')) {
+                    errorMessage = '요청이 취소되었습니다.';
+                } else if (error.message.includes('시간이 초과')) {
+                    errorMessage = '응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
+                } else if (error.message.includes('네트워크')) {
+                    errorMessage = '네트워크 연결에 문제가 있습니다. 인터넷 연결을 확인해주세요.';
+                } else if (error.message.includes('서버 오류')) {
+                    errorMessage = '서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.';
+                }
+                
+                addMessage('assistant', errorMessage, false, 'error');
+                
+                // 재시도 버튼 표시 (취소 메시지가 아닌 경우에만)
+                if (!error.message.includes('취소')) {
+                    setTimeout(() => {
+                        const retryButton = document.createElement('button');
+                        retryButton.textContent = '다시 시도';
+                        retryButton.className = 'retry-button';
+                        retryButton.onclick = () => {
+                            retryButton.remove();
+                            input.value = message;
+                            sendMessage();
+                        };
+                        
+                        const messagesContainer = document.getElementById('chat-messages');
+                        messagesContainer.appendChild(retryButton);
+                        scrollToBottom();
+                    }, 1000);
+                }
+            } finally {
+                // UI 상태 강제 복원
+                api.updateUIState('idle');
+                
+                // 전송 버튼 재활성화
+                const sendButton = document.getElementById('send-button');
+                if (sendButton) {
+                    sendButton.disabled = input.value.trim() === '';
+                }
+            }
+        }
+
+        function showLoading(message = '처리 중...') {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading-message';
+            loadingDiv.id = 'current-loading';
+            loadingDiv.innerHTML = `
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">
+                        <div id="progress-message">${message}</div>
+                        <div id="tool-info" style="display: none; font-size: 0.9em; color: #666; margin-top: 5px;"></div>
+                        <div class="progress-bar-container">
+                            <div id="progress-bar" class="progress-bar"></div>
+                        </div>
+                        <div class="cancel-instruction" style="margin-top: 10px; font-size: 0.85em; color: #dc3545; font-weight: 500;">
+                            ⏹️ 언제든지 중지 버튼을 클릭하여 취소할 수 있습니다
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.appendChild(loadingDiv);
+            scrollToBottom();
+            
+            return loadingDiv;
+        }
+
+        function hideLoading(loadingDiv) {
+            if (loadingDiv && loadingDiv.parentNode) {
+                loadingDiv.remove();
+            }
+        }
+
+        // 에이전트 결과 처리
+        function handleAgentResult(agentName, data) {
+            console.log('handleAgentResult called:', agentName, data);
+            
+            if (agentName === 'supervisor_graph') {
+                if (data.ideas && data.ideas.length > 0) {
+                    sessionState.generated_ideas = data.ideas;
+                    displayIdeas(data.ideas, '💡 생성된 아이디어');
+                }
+                
+                if (data.fused_ideas && data.fused_ideas.length > 0) {
+                    sessionState.fused_ideas = data.fused_ideas;
+                    displayFusedIdeas(data.fused_ideas);
+                }
+                
+                if (data.evaluated_ideas && data.evaluated_ideas.length > 0) {
+                    sessionState.evaluation_results = data.evaluated_ideas;
+                    displayEvaluations(data.evaluated_ideas);
+                }
+                
+                if (data.document) {
+                    sessionState.documentation = data.document;
+                    displayDocumentation(data.document);
+                }
+            } else {
+                if (agentName === 'ideagen' && data.ideas && data.ideas.length > 0) {
+                    sessionState.generated_ideas = data.ideas;
+                    displayIdeas(data.ideas, '💡 생성된 아이디어');
+                } else if (agentName === 'ideafusion' && data.fused_ideas) {
+                    sessionState.fused_ideas = data.fused_ideas;
+                    displayFusedIdeas(data.fused_ideas);
+                } else if (agentName === 'ideaeval' && data.evaluation) {
+                    sessionState.evaluation_results = data.evaluation;
+                    displayEvaluations(data.evaluation);
+                } else if (agentName === 'documentation' && data.document) {
+                    sessionState.documentation = data.document;
+                    displayDocumentation(data.document);
+                }
+            }
+        }
+
+        // 아이디어 표시
+        function displayIdeas(ideas, title) {
+            const ideaContent = `
+                <div class="ideas-container">
+                    <h4 class="ideas-title">${title}</h4>
+                    <div class="ideas-grid">
+                        ${ideas.map((idea, index) => `
+                            <div class="idea-card" onclick="selectIdea(${index})">
+                                <div class="idea-number">${index + 1}</div>
+                                <div class="idea-content">${idea.title || idea.description || `아이디어 ${index + 1}`}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', ideaContent, true);
+        }
+
+        // 융합된 아이디어 표시
+        function displayFusedIdeas(fusedIdeas) {
+            const fusedContent = `
+                <div class="ideas-container">
+                    <h4 class="ideas-title">🔀 융합된 아이디어</h4>
+                    <div class="ideas-grid">
+                        ${fusedIdeas.map((idea, index) => `
+                            <div class="idea-card fused-idea">
+                                <div class="idea-number">${index + 1}</div>
+                                <div class="idea-content">${idea.title || idea.description || `융합 아이디어 ${index + 1}`}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', fusedContent, true);
+        }
+
+        // 평가 결과 표시
+        function displayEvaluations(evaluations) {
+            const evaluationContent = `
+                <div class="evaluations-container">
+                    <h4 class="evaluations-title">📊 아이디어 평가 결과</h4>
+                    <div class="evaluations-grid">
+                        ${evaluations.map((evaluation, index) => {
+                            const score = evaluation.overall_score || evaluation.score || 0;
+                            const title = evaluation.metadata?.idea_title || `아이디어 ${index + 1}`;
+                            return `
+                                <div class="evaluation-card">
+                                    <div class="evaluation-header">
+                                        <div class="evaluation-title">${title}</div>
+                                        <div class="evaluation-score">${score}/10</div>
+                                    </div>
+                                    <div class="evaluation-bar">
+                                        <div class="evaluation-fill" style="width: ${score * 10}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', evaluationContent, true);
+        }
+
+        // 문서 표시
+        function displayDocumentation(documentation) {
+            const title = documentation.title || '브레인스토밍 문서';
+            const content = documentation.content || '';
+            
+            const docContent = `
+                <div class="documentation-container">
+                    <h4 class="documentation-title">📝 ${title}</h4>
+                    <div class="documentation-content">
+                        <div class="document-text">${content}</div>
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', docContent, true);
+        }
+
+        // 제안사항 표시
+        function displaySuggestions(suggestions) {
+            if (!suggestions || suggestions.length === 0) return;
+            
+            const suggestionsContent = `
+                <div class="suggestions-container">
+                    <h4 class="suggestions-title">💡 제안사항</h4>
+                    <div class="suggestions-buttons">
+                        ${suggestions.map(suggestion => `
+                            <button onclick="handleSuggestionClick('${suggestion}')" class="suggestion-chip">
+                                ${suggestion}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            addMessage('assistant', suggestionsContent, true);
+        }
+
+        // 제안사항 클릭 처리
+        function handleSuggestionClick(suggestion) {
+            const input = document.getElementById('message-input');
+            input.value = suggestion;
+            input.focus();
+            
+            // 입력 필드 업데이트
+            const event = new Event('input', { bubbles: true });
+            input.dispatchEvent(event);
+        }
+
+        // 아이디어 선택
+        function selectIdea(index) {
+            console.log('Selected idea:', index);
+            // 추가 기능 구현 가능
+        }
+
+        // 세션 상태 업데이트 (간소화)
+        function updateSessionStatus() {
+            // 진행상황 섹션이 제거되어 더 이상 UI 업데이트가 필요 없음
+            console.log('Session state updated:', sessionState);
+        }
+
+        // 세션 저장
+        async function saveSession() {
+            if (!sessionId) {
+                addMessage('assistant', '저장할 세션이 없습니다.');
+                return;
+            }
+            
+            addMessage('assistant', '✅ 세션이 브라우저에 저장되었습니다.');
+            
+            try {
+                localStorage.setItem(`brainstorm_session_${sessionId}`, JSON.stringify(sessionState));
+            } catch (error) {
+                console.error('Local storage save error:', error);
+            }
+        }
+
+        // 대시보드로 이동
+        function goToDashboard() {
+            window.location.href = '/dashboard';
+        }
+
+        // 검색 모드 토글
+        function toggleSearchMode() {
+            // 추후 구현
+            console.log('Search mode toggled');
+        }
+
+        // 메뉴 토글
+        function toggleMenu() {
+            // 추후 구현
+            console.log('Menu toggled');
+        }
+
+        // HTML 이스케이프 함수
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 진행 상황 업데이트 이벤트 리스너 (Azure 클라우드 환경용)
+        document.addEventListener('progressUpdate', function(event) {
+            const { message, percent } = event.detail;
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressMessage = document.getElementById('progress-message');
+            const progressPercent = document.getElementById('progress-percent');
+            
+            if (progressContainer) progressContainer.style.display = 'flex';
+            if (progressBar) progressBar.style.width = `${percent}%`;
+            if (progressMessage) progressMessage.textContent = message;
+            if (progressPercent) progressPercent.textContent = `${Math.round(percent)}%`;
+        });
+
+        document.addEventListener('progressHide', function() {
+            const progressContainer = document.getElementById('progress-container');
+            if (progressContainer) {
+                // 페이드 아웃 효과
+                progressContainer.style.opacity = '0';
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    progressContainer.style.opacity = '1';
+                }, 300);
+            }
+        });
+
+        // 브레인스토밍 진행 상황 세부 이벤트 (Azure 특화)
+        document.addEventListener('brainstormProgress', function(event) {
+            const { message, progress } = event.detail;
+            console.log(`🧠 브레인스토밍 진행: ${progress}% - ${message}`);
+            
+            // 진행 상황에 따른 동적 메시지 업데이트
+            let detailMessage = message;
+            if (progress < 25) {
+                detailMessage += ' 🔍';
+            } else if (progress < 50) {
+                detailMessage += ' ⚙️';
+            } else if (progress < 75) {
+                detailMessage += ' 💡';
+            } else if (progress < 100) {
+                detailMessage += ' ✨';
+            }
+            
+            // 진행 상황 UI 업데이트
+            const progressMessage = document.getElementById('progress-message');
+            if (progressMessage) {
+                progressMessage.textContent = detailMessage;
+            }
+        });
+
+        // 토스트 알림 표시 함수
+        function showToast(message, type = 'info', duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = {
+                'success': 'check_circle',
+                'error': 'error',
+                'warning': 'warning',
+                'info': 'info'
+            }[type] || 'info';
+            
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <span class="material-icons toast-icon">${icon}</span>
+                    <span class="toast-message">${message}</span>
+                    <button class="toast-close" onclick="this.parentElement.parentElement.remove()">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // 애니메이션을 위한 지연
+            setTimeout(() => toast.classList.add('toast-show'), 10);
+            
+            // 자동 제거
+            setTimeout(() => {
+                toast.classList.add('toast-hide');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+    </script>
+</body>
+</html>

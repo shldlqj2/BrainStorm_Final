@@ -1,0 +1,122 @@
+# -----------------------------
+# Python cache and bytecode
+# -----------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# -----------------------------
+# Virtual environments
+# -----------------------------
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# -----------------------------
+# Build / packaging artifacts
+# -----------------------------
+build/
+dist/
+downloads/
+develop-eggs/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+MANIFEST
+target/
+
+# -----------------------------
+# Testing, coverage, analysis
+# -----------------------------
+.pytest_cache/
+.mypy_cache/
+.tox/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+nosetests.xml
+*.cover
+.cache/
+cache/
+
+# -----------------------------
+# Notebooks
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# IDE / OS files
+# -----------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# -----------------------------
+# Environment / secret files
+# -----------------------------
+.env
+.env.*
+!.env.example
+*_Secret.json
+service-account-*.json
+database/.encryption_key
+.api_keys
+api_keys.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# -----------------------------
+# Database and backups
+# -----------------------------
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/backups/
+*.backup
+*.bak
+
+# -----------------------------
+# Runtime artifacts
+# -----------------------------
+logs/
+uploads/
+.uploads/
+tmp/
+temp/
+.tmp/
+sessions/
+.sessions/
+
+# -----------------------------
+# Optional frontend artifacts
+# -----------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# -----------------------------
+# MCP local config
+# -----------------------------
+.mcp_config
+mcp_user_*.json

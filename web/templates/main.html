@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<title>BrainStorm - AI 브레인스토밍 도구</title>
+<link href="/static/images/BrainIcon.png" rel="icon" type="image/png"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body style='font-family: Manrope, "Noto Sans", sans-serif;'>
+<div class="relative flex size-full min-h-screen flex-col bg-slate-50 group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-slate-200 bg-white px-10 py-3">
+<div class="brand-logo-header">
+<img src="/static/images/BrainIcon.png" alt="BrainStorm" class="brand-icon" style="width: 40px; height: 40px; max-width: 40px; max-height: 40px; object-fit: contain;">
+<h2 class="text-slate-800 text-xl font-bold tracking-tight">BrainStorm</h2>
+</div>
+<nav class="flex items-center gap-6">
+<a class="text-slate-600 hover:text-[#3d98f4] text-sm font-medium transition-colors" href="/">Home</a>
+<a class="text-slate-600 hover:text-[#3d98f4] text-sm font-medium transition-colors" href="#features">Features</a>
+{% if user %}
+<a class="text-slate-600 hover:text-[#3d98f4] text-sm font-medium transition-colors" href="/dashboard">Dashboard</a>
+<button onclick="logout()" class="flex items-center gap-2 min-w-[84px] cursor-pointer justify-center overflow-hidden rounded-lg h-10 px-5 bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition-colors">
+<span class="truncate">Logout</span>
+</button>
+{% else %}
+<a href="/login" class="flex items-center gap-2 min-w-[84px] cursor-pointer justify-center overflow-hidden rounded-lg h-10 px-5 bg-[#3d98f4] text-white text-sm font-bold shadow-md hover:bg-blue-600 transition-colors">
+<span class="truncate">Login</span>
+<span class="material-icons text-lg">arrow_forward</span>
+</a>
+{% endif %}
+</nav>
+</header>
+<main class="flex-1 px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-4xl">
+<div class="mb-12 text-center">
+<h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">AI 브레인스토밍 에이전트</h1>
+<p class="mt-4 text-lg text-slate-600">
+AI의 힘으로 창의적인 아이디어를 발굴하고 체계적으로 정리하세요. 
+혁신적인 브레인스토밍 경험을 제공합니다.
+</p>
+</div>
+
+{% if user %}
+<!-- 로그인된 사용자용 인터페이스 -->
+<div class="mb-8 rounded-xl bg-white p-6 shadow-xl">
+<label class="mb-2 block text-sm font-medium text-slate-700" for="idea-input">브레인스토밍 주제를 입력하세요:</label>
+<textarea class="form-input w-full resize-none rounded-lg border-slate-300 bg-slate-50 p-4 text-base text-slate-800 placeholder-slate-400 focus:border-[#3d98f4] focus:ring-[#3d98f4] min-h-[120px] transition-shadow focus:shadow-md" id="idea-input" placeholder="예: '지속 가능한 e-커머스 포장 솔루션' 또는 '원격 팀 협업 개선 방안'"></textarea>
+<div class="mt-6 flex justify-end">
+<button onclick="startBrainstorming()" class="flex items-center gap-2 min-w-[84px] cursor-pointer justify-center overflow-hidden rounded-lg h-12 px-6 bg-[#3d98f4] text-white text-base font-bold shadow-md hover:bg-blue-600 transition-colors">
+<span class="material-icons text-xl">lightbulb</span>
+<span class="truncate">브레인스토밍 시작</span>
+</button>
+</div>
+</div>
+
+<div class="text-center mb-8">
+<a href="/dashboard" class="flex items-center gap-2 min-w-[120px] cursor-pointer justify-center overflow-hidden rounded-lg h-12 px-6 bg-green-500 text-white text-base font-bold shadow-md hover:bg-green-600 transition-colors mx-auto">
+<span class="material-icons text-xl">dashboard</span>
+<span class="truncate">대시보드로 이동</span>
+</a>
+</div>
+{% else %}
+<!-- 비로그인 사용자용 데모 인터페이스 -->
+<div class="mb-8 rounded-xl bg-white p-6 shadow-xl">
+<label class="mb-2 block text-sm font-medium text-slate-700" for="demo-input">데모 체험하기:</label>
+<textarea class="form-input w-full resize-none rounded-lg border-slate-300 bg-slate-50 p-4 text-base text-slate-800 placeholder-slate-400 focus:border-[#3d98f4] focus:ring-[#3d98f4] min-h-[120px] transition-shadow focus:shadow-md" id="demo-input" placeholder="예: '지속 가능한 e-커머스 포장 솔루션' 또는 '원격 팀 협업 개선 방안'" readonly></textarea>
+<div class="mt-6 flex justify-end">
+<a href="/login" class="flex items-center gap-2 min-w-[84px] cursor-pointer justify-center overflow-hidden rounded-lg h-12 px-6 bg-[#3d98f4] text-white text-base font-bold shadow-md hover:bg-blue-600 transition-colors">
+<span class="material-icons text-xl">lightbulb</span>
+<span class="truncate">로그인 후 시작</span>
+</a>
+</div>
+</div>
+{% endif %}
+
+<div id="features" class="space-y-8">
+<h2 class="text-3xl font-bold tracking-tight text-slate-900 text-center">주요 기능</h2>
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">psychology</span>
+<h3 class="text-xl font-semibold text-slate-800">AI 아이디어 생성</h3>
+</div>
+<p class="text-sm text-slate-600">
+고급 AI 알고리즘을 활용하여 창의적이고 혁신적인 아이디어를 자동으로 생성합니다.
+</p>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">merge_type</span>
+<h3 class="text-xl font-semibold text-slate-800">아이디어 융합</h3>
+</div>
+<p class="text-sm text-slate-600">
+여러 아이디어를 지능적으로 결합하여 시너지 효과를 창출하는 새로운 개념을 개발합니다.
+</p>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">assessment</span>
+<h3 class="text-xl font-semibold text-slate-800">아이디어 평가</h3>
+</div>
+<p class="text-sm text-slate-600">
+실현 가능성, 혁신성, 비즈니스 가치 등 다양한 관점에서 아이디어를 체계적으로 평가합니다.
+</p>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">description</span>
+<h3 class="text-xl font-semibold text-slate-800">문서 자동 생성</h3>
+</div>
+<p class="text-sm text-slate-600">
+브레인스토밍 결과를 체계적인 문서로 자동 정리하여 Notion, Google Drive에 저장할 수 있습니다.
+</p>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">cloud_sync</span>
+<h3 class="text-xl font-semibold text-slate-800">클라우드 연동</h3>
+</div>
+<p class="text-sm text-slate-600">
+Notion, Google Drive와 직접 연동하여 생성된 문서를 바로 저장하고 공유할 수 있습니다.
+</p>
+</div>
+</div>
+</div>
+<div class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-2xl">
+<div class="flex flex-1 flex-col justify-between p-6">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<span class="material-icons text-[#3d98f4] text-2xl">history</span>
+<h3 class="text-xl font-semibold text-slate-800">세션 관리</h3>
+</div>
+<p class="text-sm text-slate-600">
+브레인스토밍 세션을 체계적으로 관리하고 과거 결과를 언제든지 다시 확인할 수 있습니다.
+</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+<script>
+function startBrainstorming() {
+    const topic = document.getElementById('idea-input').value.trim();
+    if (!topic) {
+        alert('브레인스토밍 주제를 입력해주세요.');
+        return;
+    }
+    
+    // 버튼 상태 변경 - 로딩 표시
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<span class="material-icons text-xl animate-spin">refresh</span><span class="truncate">시작 중...</span>';
+    button.disabled = true;
+    
+    // 짧은 지연 후 채팅 페이지로 이동 (사용자 피드백)
+    setTimeout(() => {
+        window.location.href = `/chat?topic=${encodeURIComponent(topic)}`;
+    }, 500);
+}
+
+async function logout() {
+    try {
+        // 버튼 상태 변경 - 로딩 표시
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<span class="material-icons text-lg animate-spin">refresh</span><span class="truncate">로그아웃 중...</span>';
+        button.disabled = true;
+        
+        // 서버 측 로그아웃 API 호출
+        const response = await fetch('/api/users/logout-cookie', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+        
+        // API 응답과 관계없이 클라이언트 측에서 쿠키 삭제 및 리다이렉트
+        // (서버에서 이미 쿠키 삭제를 처리하지만, 클라이언트에서도 확실히 처리)
+        document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        
+        // 로그인 페이지로 리다이렉트
+        window.location.href = '/login';
+        
+    } catch (error) {
+        console.error('로그아웃 오류:', error);
+        
+        // 에러가 발생해도 강제 로그아웃 (클라이언트 측에서 처리)
+        document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        window.location.href = '/login';
+    }
+}
+</script>
+
+</body>
+</html>
